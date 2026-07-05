@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donor Dashboard - BloodBank</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css?v=3">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <span class="heart-beat">❤️</span> BloodBank
+            </div>
+            <nav class="sidebar-nav">
+                <div class="sidebar-link active" onclick="switchView('dashboard-view', this)">🏠 Dashboard</div>
+                <div class="sidebar-link" onclick="switchView('profile-view', this)">👤 My Profile</div>
+                <div class="sidebar-link" onclick="toggleModal('schedule-modal')">🩸 Schedule Donation</div>
+                <div class="sidebar-link" onclick="switchView('appointments-view', this)">📅 My Appointments</div>
+                <div class="sidebar-link" onclick="switchView('hospitals-view', this)">🏥 Nearby Hospitals</div>
+                
+                <div class="sidebar-link" id="dark-mode-toggle" style="margin-top: 30px; border: 1px solid var(--border-color);">🌙 Dark Mode</div>
+                
+                <div class="sidebar-link" style="margin-top: auto; color: var(--danger);" id="logout-btn" onclick="window.location.href='index.html'">🚪 Logout</div>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            
+            <!-- Dashboard View -->
+            <div id="dashboard-view" class="dashboard-view active">
+                <div class="dashboard-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                <div>
+                    <h1 style="color: var(--text-primary);">Donor Dashboard</h1>
+                    <p style="color: var(--text-secondary);">Welcome back, <span class="user-name" id="user-name">Donor</span>!</p>
+                </div>
+                <div>
+                    <span class="donor-badge badge-gold" id="donor-level-badge">
+                        🏅 Gold Donor
+                    </span>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="grid grid-cols-3 mb-4">
+                <div class="stat-card">
+                    <h3>Blood Groups Needed</h3>
+                    <div class="stat-number" style="color: var(--danger);">O-, AB-</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Active Donors</h3>
+                    <div class="stat-number" id="dash-donors" style="color: var(--success);">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Donations</h3>
+                    <div class="stat-number" id="dash-donations" style="color: var(--warning);">0</div>
+                </div>
+            </div>
+
+            <h2 style="color: var(--text-primary); margin-bottom: 15px;">Quick Actions</h2>
+            <div class="grid grid-cols-2">
+                <button class="btn btn-outline" style="padding: 1.5rem;" onclick="toggleModal('schedule-modal')">Schedule Donation</button>
+                <button class="btn btn-primary" style="padding: 1.5rem;" onclick="toggleModal('sos-modal')">Emergency Request</button>
+            </div>
+            </div> <!-- CLOSE dashboard-view -->
+            
+            <!-- Profile View -->
+            <div id="profile-view" class="dashboard-view">
+                <h2 style="color: var(--text-primary); margin-bottom: 30px;">👤 My Profile</h2>
+                
+                <div class="grid grid-cols-2">
+                    <div class="card">
+                        <h3 style="margin-bottom: 20px;">Personal Details</h3>
+                        <p class="text-secondary mb-2"><strong>Name:</strong> <span class="user-name" id="prof-name">Loading...</span></p>
+                        <p class="text-secondary mb-2"><strong>Blood Group:</strong> <span id="prof-blood-group">Loading...</span></p>
+                        <p class="text-secondary mb-2"><strong>Phone:</strong> <span id="prof-phone">Loading...</span></p>
+                        <p class="text-secondary mb-2"><strong>Location:</strong> <span id="prof-location">Loading...</span></p>
+                        
+                        <div style="margin-top: 30px; display: flex; align-items: center; justify-content: space-between; background: var(--bg-secondary); padding: 15px; border-radius: var(--radius-md);">
+                            <div>
+                                <h4 style="margin-bottom: 5px;">Emergency Availability</h4>
+                                <p style="font-size: 0.85rem; color: var(--text-muted);">Notify me for urgent O- requests</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="card" style="text-align: center;">
+                        <h3 style="margin-bottom: 20px;">Donation Progress</h3>
+                        <div class="progress-ring">
+                            <svg>
+                                <circle class="progress-ring-bg" cx="60" cy="60" r="50"></circle>
+                                <circle class="progress-ring-circle" cx="60" cy="60" r="50" style="stroke-dasharray: 314; stroke-dashoffset: 78.5;"></circle>
+                            </svg>
+                            <span class="progress-ring-text">75%</span>
+                        </div>
+                        <p class="text-secondary mt-4">You are 1 donation away from the <strong>💎 Diamond Badge</strong>!</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Appointments View -->
+            <div id="appointments-view" class="dashboard-view">
+                <h2 style="color: var(--text-primary); margin-bottom: 30px;">📅 My Appointments</h2>
+                
+                <h3 style="margin-bottom: 15px; color: var(--text-secondary);">Upcoming</h3>
+                <div class="appointment-card">
+                    <div class="appointment-details">
+                        <h3>Apollo Hospital, Jubilee Hills</h3>
+                        <p>🗓️ October 15, 2026</p>
+                        <p>🕒 11:00 AM - 01:00 PM</p>
+                    </div>
+                    <div>
+                        <span class="badge badge-warning" style="margin-bottom: 10px; display: block; text-align: center;">🟢 Scheduled</span>
+                        <button class="btn btn-outline" style="padding: 0.5rem 1rem; font-size: 0.85rem;">Reschedule</button>
+                    </div>
+                </div>
+                
+                <h3 style="margin-bottom: 15px; color: var(--text-secondary); margin-top: 40px;">Past Donations</h3>
+                <div class="appointment-card" style="opacity: 0.7;">
+                    <div class="appointment-details">
+                        <h3>KIMS Hospital, Secunderabad</h3>
+                        <p>🗓️ May 10, 2026</p>
+                    </div>
+                    <div>
+                        <span class="badge badge-success">✅ Completed</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Hospitals View -->
+            <div id="hospitals-view" class="dashboard-view">
+                <h2 style="color: var(--text-primary); margin-bottom: 30px;">🏥 Nearby Hospitals</h2>
+                
+                <div class="grid grid-cols-2">
+                    <div class="card">
+                        <h3 style="margin-bottom: 10px; color: var(--text-primary);">Apollo Hospital</h3>
+                        <p class="text-secondary mb-2">📍 Jubilee Hills, Hyderabad (2.5 km)</p>
+                        <p class="text-secondary mb-4">Urgent Need: <span class="badge badge-danger">O-</span> <span class="badge badge-danger">AB+</span></p>
+                        <button class="btn btn-primary" onclick="toggleModal('schedule-modal')">Book Appointment</button>
+                    </div>
+                    <div class="card">
+                        <h3 style="margin-bottom: 10px; color: var(--text-primary);">KIMS Hospital</h3>
+                        <p class="text-secondary mb-2">📍 Secunderabad (5.1 km)</p>
+                        <p class="text-secondary mb-4">Urgent Need: <span class="badge badge-danger">B+</span></p>
+                        <button class="btn btn-outline" onclick="toggleModal('schedule-modal')">Book Appointment</button>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Schedule Donation Modal -->
+    <div id="schedule-modal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="modal-close" onclick="toggleModal('schedule-modal')">✕</span>
+            <h2 style="color: var(--text-primary);">📅 Schedule Donation</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 20px;">Pick a date and time to visit your nearest blood bank.</p>
+            <div class="form-group">
+                <label class="form-label">Preferred Date</label>
+                <input type="date" class="form-input">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Time Slot</label>
+                <select class="form-input">
+                    <option>09:00 AM - 11:00 AM</option>
+                    <option>11:00 AM - 01:00 PM</option>
+                    <option>02:00 PM - 04:00 PM</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" onclick="confetti({particleCount: 150, spread: 70, origin: {y: 0.6}}); setTimeout(() => toggleModal('schedule-modal'), 2000);">Confirm Appointment</button>
+        </div>
+    </div>
+
+    <!-- SOS Modal -->
+    <div id="sos-modal" class="modal-overlay">
+        <div class="modal-content" style="border: 2px solid var(--danger);">
+            <span class="modal-close" onclick="toggleModal('sos-modal')">✕</span>
+            <h2 style="color: var(--danger);">🚨 Emergency Request</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 20px;">This will send an immediate SOS alert to all nearby hospitals and registered donors.</p>
+            <div class="form-group">
+                <label class="form-label">Patient Name</label>
+                <input type="text" class="form-input">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Required Blood Group</label>
+                <select class="form-input"><option>A+</option><option>O-</option><option>B+</option></select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Contact Number</label>
+                <input type="tel" class="form-input">
+            </div>
+            <button class="btn btn-secondary" onclick="alert('🚨 SOS SENT! Nearby hospitals have been alerted.'); toggleModal('sos-modal');">BROADCAST SOS</button>
+        </div>
+    </div>
+
+    <!-- Confetti JS Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/animations.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            App.initDashboard();
+            
+            if (App.user) {
+                document.getElementById('user-name').textContent = App.user.name || 'Donor';
+                await loadProfileData();
+            }
+        });
+
+        async function loadProfileData() {
+            try {
+                if (!App.user || !App.user.id) return;
+                const donor = await App.getDonorProfile(App.user.id);
+                
+                // Update profile view
+                document.getElementById('prof-name').textContent = donor.user ? donor.user.name : App.user.name;
+                document.getElementById('prof-blood-group').textContent = donor.bloodGroup || 'N/A';
+                document.getElementById('prof-phone').textContent = donor.contactNumber || 'N/A';
+                document.getElementById('prof-location').textContent = (donor.city || '') + (donor.area ? ', ' + donor.area : '');
+            } catch (error) {
+                console.error("Failed to load donor profile:", error);
+                document.getElementById('prof-name').textContent = App.user.name;
+                document.getElementById('prof-blood-group').textContent = 'Error loading';
+            }
+        }
+
+        // SPA View Switching Logic
+        function switchView(viewId, sidebarEl) {
+            // Hide all views
+            document.querySelectorAll('.dashboard-view').forEach(view => {
+                view.classList.remove('active');
+            });
+            // Show selected view
+            document.getElementById(viewId).classList.add('active');
+            
+            // Update sidebar active state
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            if (sidebarEl) sidebarEl.classList.add('active');
+        }
+
+        // Modal Logic
+        function toggleModal(id) {
+            document.getElementById(id).classList.toggle('active');
+        }
+    </script>
+</body>
+</html>

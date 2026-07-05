@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Registration - BloodBank</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card" style="max-width: 500px;">
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <h1 style="color: var(--text-primary);">Register Hospital</h1>
+                <p style="color: var(--text-secondary);">Join our network of life-saving medical centers.</p>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Hospital Name</label>
+                <input type="text" id="hosp-name" class="form-input" placeholder="e.g. Apollo Hospital" required>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Registration Number</label>
+                <input type="text" id="hosp-reg" class="form-input" placeholder="Enter License/Reg Number" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" id="hosp-email" class="form-input" placeholder="contact@hospital.com" required>
+            </div>
+
+            <div class="grid grid-cols-2" style="gap: 15px;">
+                <div class="form-group">
+                    <label class="form-label">City</label>
+                    <input type="text" id="hosp-city" class="form-input" placeholder="e.g. Hyderabad" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Area</label>
+                    <input type="text" id="hosp-area" class="form-input" placeholder="e.g. Jubilee Hills" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <input type="password" id="hosp-pass" class="form-input" placeholder="Create a strong password" required>
+            </div>
+
+            <button class="btn btn-primary" style="width: 100%; margin-top: 10px;" onclick="registerHospital()">Create Hospital Account</button>
+            
+            <p class="text-center" style="margin-top: 20px;">
+                Already partnered? <a href="login.html" style="font-weight: 600;">Sign In</a>
+            </p>
+        </div>
+    </div>
+    
+    <script>
+        function registerHospital() {
+            const name = document.getElementById('hosp-name').value;
+            const email = document.getElementById('hosp-email').value;
+            const pass = document.getElementById('hosp-pass').value;
+            
+            if (name && email && pass) {
+                // Simulate saving to DB
+                localStorage.setItem('bloodbank_hospital', name);
+                window.location.href = 'hospital-dashboard.html';
+            } else {
+                alert("Please fill in all required fields.");
+            }
+        }
+    </script>
+</body>
+</html>

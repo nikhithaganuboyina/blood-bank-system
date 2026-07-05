@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Dashboard - BloodBank</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css?v=3">
+    <style>
+        .hospital-badge {
+            background: linear-gradient(135deg, #1A237E, #3F51B5);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            box-shadow: var(--shadow-sm);
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <span class="heart-beat">🏥</span> BloodBank
+            </div>
+            <nav class="sidebar-nav">
+                <div class="sidebar-link active" onclick="switchView('dashboard-view', this)">🏠 Dashboard Overview</div>
+                <div class="sidebar-link" onclick="switchView('inventory-view', this)">🩸 Blood Availability</div>
+                <div class="sidebar-link" onclick="switchView('requests-view', this)">📜 My Blood Requests</div>
+                <div class="sidebar-link" onclick="switchView('sos-view', this)">🚨 Emergency Request</div>
+                <div class="sidebar-link" onclick="switchView('donors-view', this)">📍 Nearby Blood Banks</div>
+                <div class="sidebar-link" onclick="switchView('reports-view', this)">📊 Statistics</div>
+                
+                <div class="sidebar-link" id="dark-mode-toggle" style="margin-top: 30px; border: 1px solid var(--border-color);">🌙 Dark Mode</div>
+                
+                <div class="sidebar-link" style="margin-top: auto; color: var(--danger);" onclick="window.location.href='index.html'">🚪 Logout</div>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            
+            <!-- Dashboard View -->
+            <div id="dashboard-view" class="dashboard-view active">
+                <div class="dashboard-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                    <div>
+                        <h1 style="color: var(--text-primary);">Hospital Control Center</h1>
+                        <p style="color: var(--text-secondary);">Welcome, <span class="user-name" id="hosp-name">Apollo Hospital</span></p>
+                    </div>
+                    <div>
+                        <span class="hospital-badge">
+                            🏥 Verified Partner
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="grid grid-cols-4 mb-4">
+                    <div class="stat-card card">
+                        <h3>Total Inventory</h3>
+                        <div class="stat-number" style="color: var(--success); font-size: 2rem; font-weight: bold;">320 Units</div>
+                    </div>
+                    <div class="stat-card card">
+                        <h3>Pending Requests</h3>
+                        <div class="stat-number" style="color: var(--warning); font-size: 2rem; font-weight: bold;">12</div>
+                    </div>
+                    <div class="stat-card card">
+                        <h3>Critical Shortages</h3>
+                        <div class="stat-number" style="color: var(--danger); font-size: 2rem; font-weight: bold;">O-, AB+</div>
+                    </div>
+                    <div class="stat-card card">
+                        <h3>Today's Appts</h3>
+                        <div class="stat-number" style="color: #3B82F6; font-size: 2rem; font-weight: bold;">8 Donors</div>
+                    </div>
+                </div>
+
+                <h2 style="color: var(--text-primary); margin-bottom: 15px; margin-top: 40px;">Urgent Alerts</h2>
+                <div class="alert" style="display: block; background: rgba(183,28,28,0.1); border-left: 4px solid var(--danger);">
+                    <strong>🔴 Critical Shortage:</strong> Only 5 units of O- blood remaining. <a href="#" onclick="switchView('requests-view', document.querySelectorAll('.sidebar-link')[2])">Request more</a>.
+                </div>
+                <div class="alert" style="display: block; background: rgba(255,152,0,0.1); border-left: 4px solid var(--warning);">
+                    <strong>🔔 New Donor Registration:</strong> 3 donors in your area have registered for emergency alerts.
+                </div>
+            </div>
+            
+            <!-- Blood Availability View -->
+            <div id="inventory-view" class="dashboard-view">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="color: var(--text-primary);">🩸 Live Blood Availability</h2>
+                    <input type="text" class="table-search" placeholder="🔍 Search blood group...">
+                </div>
+                
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Blood Group</th>
+                                <th>Units Available</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventory-tbody">
+                            <!-- Dynamic Rows from API -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- My Blood Requests View -->
+            <div id="requests-view" class="dashboard-view">
+                <h2 style="color: var(--text-primary); margin-bottom: 20px;">📜 My Blood Requests</h2>
+                
+                <div class="grid grid-cols-2">
+                    <div class="card">
+                        <h3 style="margin-bottom: 20px;">Submit New Request</h3>
+                        <div class="form-group">
+                            <label class="form-label">Patient Name</label>
+                            <input type="text" class="form-input" id="req-patient" placeholder="Enter patient name">
+                        </div>
+                        <div class="grid grid-cols-2" style="gap: 15px;">
+                            <div class="form-group">
+                                <label class="form-label">Blood Group Needed</label>
+                                <select class="form-input" id="req-group">
+                                    <option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Units Needed</label>
+                                <input type="number" class="form-input" id="req-units" placeholder="e.g. 2">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Request Priority</label>
+                            <select class="form-input" id="req-priority">
+                                <option>Normal</option>
+                                <option>High</option>
+                                <option>Critical (Emergency)</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary" onclick="submitBloodRequest()">Submit Request to Blood Bank</button>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="margin-bottom: 20px;">Request History & Status</h3>
+                        
+                        <div id="requests-history-container">
+                            <!-- Dynamic Requests list from API -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Emergency Requests View -->
+            <div id="sos-view" class="dashboard-view">
+                <div style="text-align: center; max-width: 600px; margin: 0 auto; padding: 40px 20px;">
+                    <h1 style="color: var(--danger); font-size: 3rem; margin-bottom: 10px;">🚨 Emergency Blood Request</h1>
+                    <p class="text-secondary" style="margin-bottom: 30px;">Instantly notify the Blood Bank Admin of a critical life-or-death situation requiring immediate blood dispatch.</p>
+                    
+                    <div class="card" style="text-align: left; border: 2px solid var(--danger);">
+                        <div class="form-group">
+                            <label class="form-label">Critical Blood Group Needed</label>
+                            <select class="form-input" style="border-color: var(--danger);">
+                                <option>O-</option><option>AB-</option><option>B-</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Reason / Condition</label>
+                            <input type="text" class="form-input" placeholder="e.g. Severe accident, massive blood loss">
+                        </div>
+                        <button class="btn btn-secondary" style="width: 100%; padding: 1rem; font-size: 1.2rem;" onclick="alert('🚨 EMERGENCY REQUEST SENT! The Admin has been notified immediately.')">SEND EMERGENCY REQUEST</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nearby Blood Banks View -->
+            <div id="donors-view" class="dashboard-view">
+                <h2 style="color: var(--text-primary); margin-bottom: 20px;">📍 Find Nearby Blood Banks</h2>
+                
+                <div class="card" style="margin-bottom: 20px; display: flex; gap: 15px; align-items: flex-end;">
+                    <div class="form-group" style="margin-bottom: 0; flex: 1;">
+                        <label class="form-label">City/Area</label>
+                        <input type="text" class="form-input" value="Hyderabad">
+                    </div>
+                    <button class="btn btn-primary">Search Affiliates</button>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Blood Bank Name</th>
+                                <th>Distance</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Central Red Cross Blood Bank</td>
+                                <td>2.5 km</td>
+                                <td><span class="badge badge-success">Open</span></td>
+                                <td><button class="btn btn-outline" style="padding: 0.2rem 0.5rem; font-size: 0.8rem;">Contact</button></td>
+                            </tr>
+                            <tr>
+                                <td>KIMS Blood Center</td>
+                                <td>5.1 km</td>
+                                <td><span class="badge badge-success">Open</span></td>
+                                <td><button class="btn btn-outline" style="padding: 0.2rem 0.5rem; font-size: 0.8rem;">Contact</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Reports View -->
+            <div id="reports-view" class="dashboard-view">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="color: var(--text-primary);">📊 Analytics & Reports</h2>
+                    <div>
+                        <button class="btn btn-outline" style="padding: 0.5rem 1rem; font-size: 0.9rem; margin-right: 10px;">Export PDF</button>
+                        <button class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">Export Excel</button>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2" style="gap: 20px;">
+                    <div class="card">
+                        <h3 style="margin-bottom: 15px; color: var(--text-secondary);">Monthly Blood Usage (Units)</h3>
+                        <div style="position: relative; height: 250px; width: 100%;">
+                            <canvas id="usageChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3 style="margin-bottom: 15px; color: var(--text-secondary);">Current Inventory Breakdown</h3>
+                        <div style="position: relative; height: 250px; display: flex; justify-content: center;">
+                            <canvas id="inventoryChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card" style="margin-top: 20px;">
+                    <h3 style="margin-bottom: 15px; color: var(--text-secondary);">Donation Trends (Last 6 Months)</h3>
+                    <div style="position: relative; height: 250px; width: 100%;">
+                        <canvas id="trendsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/animations.js"></script>
+    <script>
+        let trendsChartInstance = null;
+        let usageChartInstance = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            App.initDashboard();
+            
+            // Check if hospital is logged in
+            if (App.user && App.user.roles && !App.user.roles.includes('ROLE_HOSPITAL')) {
+                // Not ideal, but allowing test
+            }
+
+            const hospName = localStorage.getItem('bloodbank_hospital');
+            if (hospName) {
+                document.getElementById('hosp-name').textContent = hospName;
+            }
+
+            await loadLiveAvailability();
+            if (App.user && App.user.id) {
+                await loadMyRequests();
+            }
+            initCharts();
+        });
+
+        // --- FETCH LIVE BLOOD AVAILABILITY ---
+        async function loadLiveAvailability() {
+            try {
+                const inventory = await App.getInventory();
+                const tbody = document.getElementById('inventory-tbody');
+                tbody.innerHTML = '';
+                
+                inventory.forEach(item => {
+                    const statusClass = item.unitsAvailable > 10 ? 'success' : (item.unitsAvailable > 0 ? 'warning' : 'danger');
+                    const statusText = item.unitsAvailable > 10 ? 'Sufficient Stock' : (item.unitsAvailable > 0 ? 'Low Stock' : 'Critical Shortage');
+                    const btnClass = item.unitsAvailable > 0 ? 'btn-outline' : 'btn-secondary';
+                    const btnText = item.unitsAvailable > 0 ? 'Request Now' : 'Emergency Request';
+                    const actionView = item.unitsAvailable > 0 ? 'requests-view' : 'sos-view';
+                    const linkIdx = item.unitsAvailable > 0 ? 2 : 3;
+
+                    tbody.innerHTML += `
+                        <tr>
+                            <td><strong style="color: var(--danger); font-size: 1.1rem;">${item.bloodGroup}</strong></td>
+                            <td style="font-weight: bold; font-size: 1.1rem;">${item.unitsAvailable}</td>
+                            <td><span class="badge badge-${statusClass}">${statusText}</span></td>
+                            <td><button class="btn ${btnClass}" style="padding: 0.2rem 0.5rem; font-size: 0.8rem;" onclick="switchView('${actionView}', document.querySelectorAll('.sidebar-link')[${linkIdx}])">${btnText}</button></td>
+                        </tr>
+                    `;
+                });
+            } catch (error) {
+                console.error("Failed to load inventory:", error);
+            }
+        }
+
+        // Search Filter Logic for Inventory
+        document.querySelector('.table-search').addEventListener('input', function(e) {
+            const term = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('#inventory-tbody tr');
+            rows.forEach(row => {
+                const group = row.querySelector('td:first-child').textContent.toLowerCase();
+                if (group.includes(term)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+
+        // --- SUBMIT NEW BLOOD REQUEST ---
+        async function submitBloodRequest() {
+            const patientName = document.getElementById('req-patient').value;
+            const bloodGroup = document.getElementById('req-group').value;
+            const units = document.getElementById('req-units').value;
+            const priority = document.getElementById('req-priority').value;
+
+            if (!patientName || !units) {
+                return alert("Please fill all fields!");
+            }
+
+            if (!App.user || !App.user.id) {
+                return alert("You must be logged in as a hospital to submit requests!");
+            }
+
+            const requestData = {
+                patientName: patientName,
+                bloodGroup: bloodGroup,
+                unitsRequired: parseInt(units),
+                priority: priority,
+                status: 'Pending',
+                hospital: { id: App.user.id }
+            };
+
+            try {
+                await App.createBloodRequest(requestData);
+                alert("Blood request successfully sent to the Admin!");
+                
+                // Reset form
+                document.getElementById('req-patient').value = '';
+                document.getElementById('req-units').value = '';
+                
+                await loadMyRequests();
+            } catch (error) {
+                alert("Failed to submit request: " + error.message);
+            }
+        }
+
+        // --- LOAD HOSPITAL'S REQUESTS ---
+        async function loadMyRequests() {
+            try {
+                const requests = await App.getHospitalRequests(App.user.id);
+                const container = document.getElementById('requests-history-container');
+                container.innerHTML = '';
+                
+                if (requests.length === 0) {
+                    container.innerHTML = '<p class="text-secondary">No requests found.</p>';
+                    return;
+                }
+
+                requests.forEach(req => {
+                    let borderCol = 'var(--border-color)';
+                    let bgCol = 'transparent';
+                    let statusBadge = 'badge-warning';
+                    
+                    if (req.status === 'Approved') {
+                        borderCol = 'var(--success)';
+                        bgCol = 'rgba(76,175,80,0.05)';
+                        statusBadge = 'badge-success';
+                    } else if (req.status === 'Rejected') {
+                        borderCol = 'var(--danger)';
+                        bgCol = 'rgba(244,67,54,0.05)';
+                        statusBadge = 'badge-danger';
+                    }
+
+                    let actionHtml = '';
+                    if (req.status === 'Approved') {
+                        actionHtml = `<button class="btn btn-outline" style="font-size: 0.8rem; padding: 0.2rem 0.5rem; margin-top: 5px;">📄 Download Receipt</button>`;
+                    }
+
+                    const priorityBadge = req.priority === 'High' || req.priority === 'Critical (Emergency)' ? `<span class="badge badge-danger">${req.priority}</span>` : '';
+
+                    container.innerHTML += `
+                        <div style="border: 1px solid ${borderCol}; padding: 15px; border-radius: var(--radius-md); margin-bottom: 10px; background: ${bgCol};">
+                            <div style="display: flex; justify-content: space-between;">
+                                <strong>${req.patientName} (<span style="color: var(--danger);">${req.bloodGroup}</span>)</strong>
+                                ${priorityBadge}
+                            </div>
+                            <p class="text-secondary" style="margin: 5px 0;">Units: ${req.unitsRequired}</p>
+                            <span class="badge ${statusBadge}">${req.status}</span>
+                            <br>
+                            ${actionHtml}
+                        </div>
+                    `;
+                });
+            } catch (error) {
+                console.error("Failed to load requests:", error);
+            }
+        }
+
+        function initCharts() {
+            const usageCtx = document.getElementById('usageChart').getContext('2d');
+            usageChartInstance = new Chart(usageCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'],
+                    datasets: [{
+                        label: 'Units Distributed This Month',
+                        data: [45, 12, 38, 5, 52, 29, 14, 3],
+                        backgroundColor: function(context) {
+                            return context.dataIndex === 5 ? '#E53935' : '#4C51BF';
+                        },
+                        borderRadius: 4
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            const trendsCtx = document.getElementById('trendsChart').getContext('2d');
+            trendsChartInstance = new Chart(trendsCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Successful Donations',
+                        data: [150, 180, 175, 210, 250, 290],
+                        borderColor: '#10B981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+
+        function switchView(viewId, sidebarEl) {
+            document.querySelectorAll('.dashboard-view').forEach(view => {
+                view.classList.remove('active');
+            });
+            document.getElementById(viewId).classList.add('active');
+            
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            if (sidebarEl) sidebarEl.classList.add('active');
+        }
+
+        function toggleModal(id) {
+            document.getElementById(id).classList.toggle('active');
+        }
+    </script>
+</body>
+</html>

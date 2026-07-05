@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blood Bank Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .hero { display: flex; align-items: center; justify-content: space-between; padding: 100px 5%; background: var(--bg-secondary); overflow: hidden; }
+        
+        @keyframes slideUpWords {
+            0%, 25% { transform: translateY(0); }
+            33%, 58% { transform: translateY(-60px); }
+            66%, 91% { transform: translateY(-120px); }
+            100% { transform: translateY(0); }
+        }
+
+        .inventory-section { padding: 80px 5%; background: var(--bg-primary); }
+        .blood-card { text-align: center; padding: 2rem; }
+        .blood-type { font-size: 2.5rem; font-weight: 700; color: var(--accent-primary); margin-bottom: 10px; }
+
+        .stats-section { padding: 80px 5%; background: var(--accent-primary); color: white; text-align: center; }
+        .stat-box { padding: 20px; }
+        .stat-box h2 { color: white; font-size: 3.5rem; margin-bottom: 10px; }
+        .stat-box p { font-size: 1.2rem; opacity: 0.9; }
+
+        .testimonials { padding: 80px 5%; background: var(--bg-secondary); }
+        .testimonial-card { max-width: 600px; margin: 0 auto; text-align: center; display: none; }
+        .testimonial-card.active { display: block; animation: slideInRight 0.5s forwards; }
+        
+        .footer { background: var(--text-primary); color: white; padding: 60px 5% 20px; }
+        .footer-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; margin-bottom: 40px; }
+        .footer-link { color: #aaa; text-decoration: none; display: block; margin-bottom: 10px; }
+        .footer-link:hover { color: white; }
+    </style>
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div id="splash-screen" class="splash-screen">
+        <div class="splash-heart">❤️</div>
+        <h2 style="color: var(--text-primary); font-size: 2rem;">BloodBank</h2>
+        <p style="color: var(--text-secondary);">Saving Lives, One Drop at a Time</p>
+        <div class="blood-spinner" style="margin-top: 30px;"></div>
+    </div>
+    <nav class="navbar">
+        <div class="logo">
+            <span class="heart-beat">❤️</span> BloodBank
+        </div>
+        <div class="nav-links">
+            <a href="#" class="nav-link">Home</a>
+            <a href="index.html#inventory" class="nav-link">Blood Availability</a>
+            <a href="health-tips.html" class="nav-link">Health Hub</a>
+            <a href="#contact" class="nav-link">Contact</a>
+            <a href="login.html" class="btn btn-outline" style="padding: 0.5rem 1.25rem;">Login</a>
+            <a href="register.html" class="btn btn-primary" style="padding: 0.5rem 1.25rem;">Sign Up</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-content" style="max-width: 600px;">
+            <h1 style="font-size: 3.5rem; margin-bottom: 20px;">
+                <span id="typewriter-text">Donate Blood</span><span class="typewriter-cursor"></span>
+            </h1>
+            <p style="font-size: 1.2rem; color: var(--text-secondary); margin-bottom: 30px;">
+                Join our community of lifesavers. Your single donation can save up to three lives. Register today and make a difference.
+            </p>
+            <div style="display: flex; gap: 1rem;">
+                <a href="register.html" class="btn btn-primary">Become a Donor</a>
+                <a href="#" class="btn btn-outline" onclick="toggleModal('sos-modal'); return false;">Request Blood</a>
+            </div>
+        </div>
+        <div class="hero-image float-anim" style="text-align: center;">
+            <img src="images/hero.png" alt="Blood Donation" style="max-width: 100%; max-height: 400px; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); object-fit: cover;">
+        </div>
+    </section>
+
+    <!-- SVG Wave Divider -->
+    <div class="wave-divider">
+        <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+            <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" class="shape-fill"></path>
+        </svg>
+    </div>
+
+    <!-- Live Statistics Section -->
+    <section class="statistics reveal" style="padding: 4rem 5%; background: var(--bg-secondary);">
+        <div class="text-center mb-4">
+            <h2>Blood Compatibility Chart</h2>
+            <p class="text-secondary">See who you can donate to, and who you can receive from.</p>
+        </div>
+        <div style="max-width: 800px; margin: 0 auto; overflow-x: auto; background: white; padding: 20px; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); border: 1px solid var(--border-color);">
+            <table class="compat-table">
+                <thead>
+                    <tr>
+                        <th>Blood Type</th>
+                        <th>Donate To</th>
+                        <th>Receive From</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td><b>A+</b></td><td class="can-donate">A+, AB+</td><td class="can-donate">A+, A-, O+, O-</td></tr>
+                    <tr><td><b>O+</b></td><td class="can-donate">O+, A+, B+, AB+</td><td class="can-donate">O+, O-</td></tr>
+                    <tr><td><b>B+</b></td><td class="can-donate">B+, AB+</td><td class="can-donate">B+, B-, O+, O-</td></tr>
+                    <tr><td><b>AB+</b></td><td class="can-donate">AB+</td><td class="can-donate">Everyone (Universal Recipient)</td></tr>
+                    <tr><td><b>A-</b></td><td class="can-donate">A+, A-, AB+, AB-</td><td class="can-donate">A-, O-</td></tr>
+                    <tr><td><b>O-</b></td><td class="can-donate">Everyone (Universal Donor)</td><td class="can-donate">O-</td></tr>
+                    <tr><td><b>B-</b></td><td class="can-donate">B+, B-, AB+, AB-</td><td class="can-donate">B-, O-</td></tr>
+                    <tr><td><b>AB-</b></td><td class="can-donate">AB+, AB-</td><td class="can-donate">AB-, A-, B-, O-</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <div id="inventory" class="inventory-section">
+        <div class="text-center mb-4 animate-slide-up">
+            <h2>Live Blood Availability</h2>
+            <p class="text-secondary">Real-time stock across our partnered hospitals.</p>
+        </div>
+        
+        <div class="grid grid-cols-4 animate-slide-up" style="animation-delay: 0.2s;">
+            <div class="card blood-card">
+                <div class="blood-type">A+</div>
+                <div class="text-muted mb-2">120 Units</div>
+                <span class="badge badge-success">Available 🟢</span>
+            </div>
+            <div class="card blood-card">
+                <div class="blood-type">O-</div>
+                <div class="text-muted mb-2">10 Units</div>
+                <span class="badge badge-danger">Urgent 🔴</span>
+            </div>
+            <div class="card blood-card">
+                <div class="blood-type">B+</div>
+                <div class="text-muted mb-2">95 Units</div>
+                <span class="badge badge-success">Available 🟢</span>
+            </div>
+            <div class="card blood-card">
+                <div class="blood-type">AB-</div>
+                <div class="text-muted mb-2">8 Units</div>
+                <span class="badge badge-danger">Urgent 🔴</span>
+            </div>
+        </div>
+        
+        <div class="text-center mt-4">
+            <button class="btn btn-outline" style="width: auto;">View Complete Inventory</button>
+        </div>
+    </div>
+
+    <div class="stats-section">
+        <div class="grid grid-cols-3">
+            <div class="stat-box">
+                <h2 class="counter" id="live-saved-count" data-target="0">0</h2>
+                <p>❤️ Lives Saved</p>
+            </div>
+            <div class="stat-box">
+                <h2 class="counter" id="live-donors-count" data-target="0">0</h2>
+                <p>🩸 Registered Donors</p>
+            </div>
+            <div class="stat-box">
+                <h2 class="counter" id="live-hospitals-count" data-target="0">0</h2>
+                <p>🏥 Hospitals</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- How It Works Timeline -->
+    <div class="inventory-section">
+        <div class="text-center mb-4">
+            <h2>How It Works</h2>
+            <p class="text-secondary">Your journey to saving a life in 4 simple steps.</p>
+        </div>
+        <div class="timeline-container">
+            <div class="timeline-item">
+                <div class="timeline-icon">📝</div>
+                <div class="timeline-content">
+                    <h3>1. Register</h3>
+                    <p class="text-secondary">Sign up as a blood donor and complete your profile with your medical details.</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-icon">🏥</div>
+                <div class="timeline-content">
+                    <h3>2. Medical Verification</h3>
+                    <p class="text-secondary">A quick health check at the hospital ensures you are safe and eligible to donate.</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-icon">🩸</div>
+                <div class="timeline-content">
+                    <h3>3. Donate Blood</h3>
+                    <p class="text-secondary">The donation process is safe, quick, and takes only 10-15 minutes.</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-icon">❤️</div>
+                <div class="timeline-content">
+                    <h3>4. Save a Life</h3>
+                    <p class="text-secondary">Your blood is matched with a patient in need. You just became someone's hero!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tips" class="inventory-section reveal" style="background: var(--bg-secondary);">
+        <div class="text-center mb-4">
+            <h2>Health & Nutrition</h2>
+            <p class="text-secondary">Eat right before and after your donation to stay healthy!</p>
+        </div>
+        <div class="grid grid-cols-4">
+            <div class="card" style="text-align: center; cursor: pointer;" onclick="openCategoryModal('iron')">
+                <div style="font-size: 3rem; margin-bottom: 10px;">🥬</div>
+                <h3 style="margin-bottom: 10px; color: var(--accent-primary);">Iron-Rich Foods</h3>
+                <p class="text-muted" style="font-size: 0.9rem;">Spinach, beans, lentils, and red meat help rebuild your red blood cells.</p>
+            </div>
+            <div class="card" style="text-align: center; cursor: pointer;" onclick="openCategoryModal('vitc')">
+                <div style="font-size: 3rem; margin-bottom: 10px;">🍊</div>
+                <h3 style="margin-bottom: 10px; color: var(--warning);">Vitamin C</h3>
+                <p class="text-muted" style="font-size: 0.9rem;">Citrus fruits, tomatoes, and berries help your body absorb plant-based iron.</p>
+            </div>
+            <div class="card" style="text-align: center; cursor: pointer;" onclick="openCategoryModal('hydrate')">
+                <div style="font-size: 3rem; margin-bottom: 10px;">💧</div>
+                <h3 style="margin-bottom: 10px; color: #3B82F6;">Hydration</h3>
+                <p class="text-muted" style="font-size: 0.9rem;">Drink an extra 16 oz. of water before your appointment to prevent fainting.</p>
+            </div>
+            <div class="card" style="text-align: center; cursor: pointer;" onclick="openCategoryModal('avoid')">
+                <div style="font-size: 3rem; margin-bottom: 10px;">🍔</div>
+                <h3 style="margin-bottom: 10px; color: var(--danger);">Foods to Avoid</h3>
+                <p class="text-muted" style="font-size: 0.9rem;">Avoid fatty foods like hamburgers or fries before donating, as it affects testing.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="testimonials">
+        <div class="text-center mb-4">
+            <h2>Recent Success Stories</h2>
+        </div>
+        <div id="testimonial-container">
+            <div class="card testimonial-card active">
+                <div style="color: var(--warning); font-size: 1.5rem; margin-bottom: 10px;">⭐⭐⭐⭐⭐</div>
+                <h3 style="font-style: italic;">"Blood received within 20 minutes."</h3>
+                <p class="text-muted">- Ramesh</p>
+            </div>
+            <div class="card testimonial-card">
+                <div style="color: var(--warning); font-size: 1.5rem; margin-bottom: 10px;">⭐⭐⭐⭐⭐</div>
+                <h3 style="font-style: italic;">"Found blood in 15 minutes."</h3>
+                <p class="text-muted">- Swetha</p>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-grid">
+            <div>
+                <h2 style="color: white; display: flex; align-items: center; gap: 8px;"><span class="heart-beat">❤️</span> BloodBank</h2>
+                <p style="color: #aaa;">Saving lives through technology.</p>
+            </div>
+            <div>
+                <h3 style="color: white;">Services</h3>
+                <a href="#" class="footer-link">Find Blood</a>
+                <a href="#" class="footer-link">Register Hospital</a>
+                <a href="#" class="footer-link">Emergency Request</a>
+            </div>
+            <div>
+                <h3 style="color: white;">Company</h3>
+                <a href="#" class="footer-link">About Us</a>
+                <a href="#" class="footer-link">Privacy Policy</a>
+                <a href="#" class="footer-link">Terms of Service</a>
+            </div>
+            <div>
+                <h3 style="color: white;">Connect</h3>
+                <a href="#" class="footer-link">Instagram</a>
+                <a href="#" class="footer-link">LinkedIn</a>
+                <a href="#" class="footer-link">GitHub</a>
+            </div>
+        </div>
+        <div style="border-top: 1px solid #333; padding-top: 20px; text-align: center; color: #777;">
+            &copy; 2026 Blood Bank Management System. All rights reserved.
+        </div>
+    </footer>
+
+    <!-- Floating Buttons -->
+    <div class="floating-emergency" onclick="toggleModal('sos-modal')">
+        🚨 Emergency Blood Request
+    </div>
+
+    <div style="position: fixed; bottom: 30px; left: 30px; background: white; color: var(--text-primary); padding: 15px; border-radius: var(--radius-full); box-shadow: var(--shadow-lg); font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 10px; z-index: 997;" onclick="toggleChatbot()">
+        🤖 Need Help?
+    </div>
+
+    <!-- AI Chatbot Widget -->
+    <div id="chatbot-widget" class="chatbot-widget">
+        <div class="chat-header">
+            <span>🤖 BloodBank AI</span>
+            <span style="cursor: pointer;" onclick="toggleChatbot()">✕</span>
+        </div>
+        <div class="chat-body" id="chat-body">
+            <div class="chat-msg bot">Hi! I'm your BloodBank AI Assistant. How can I help you today? Try asking: "Am I eligible?" or "How to donate?"</div>
+        </div>
+        <div class="chat-footer">
+            <input type="text" id="chat-input" class="chat-input" placeholder="Type a message..." onkeypress="if(event.key==='Enter') sendMessage()">
+            <button class="chat-send" onclick="sendMessage()">➤</button>
+        </div>
+    </div>
+
+    <!-- Eligibility Calculator Modal -->
+    <div id="eligibility-modal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="modal-close" onclick="toggleModal('eligibility-modal')">✕</span>
+            <h2 style="color: var(--text-primary);">🩸 Eligibility Calculator</h2>
+            <div class="form-group mt-4">
+                <label class="form-label">Your Age</label>
+                <input type="number" id="calc-age" class="form-input" placeholder="e.g. 25">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Your Weight (kg)</label>
+                <input type="number" id="calc-weight" class="form-input" placeholder="e.g. 60">
+            </div>
+            <button class="btn btn-primary" onclick="checkEligibility()">Check Eligibility</button>
+            <div id="eligibility-result" style="margin-top: 20px; font-weight: bold; text-align: center;"></div>
+        </div>
+    </div>
+
+    <!-- SOS Modal -->
+    <div id="sos-modal" class="modal-overlay">
+        <div class="modal-content" style="border: 2px solid var(--danger);">
+            <span class="modal-close" onclick="toggleModal('sos-modal')">✕</span>
+            <h2 style="color: var(--danger);">🚨 Emergency Request</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 20px;">This will send an immediate SOS alert to all nearby hospitals and registered donors.</p>
+            <div class="form-group">
+                <label class="form-label">Patient Name</label>
+                <input type="text" class="form-input">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Required Blood Group</label>
+                <select class="form-input"><option>A+</option><option>O-</option><option>B+</option></select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Contact Number</label>
+                <input type="tel" class="form-input">
+            </div>
+            <button class="btn btn-secondary" onclick="alert('🚨 SOS SENT! Nearby hospitals have been alerted.'); toggleModal('sos-modal');">BROADCAST SOS</button>
+        </div>
+    </div>
+
+    <!-- Dynamic Category Modal -->
+    <div id="category-modal" class="modal-overlay">
+        <div class="modal-content large-modal">
+            <span class="modal-close" onclick="toggleModal('category-modal')">✕</span>
+            <div style="display: flex; align-items: center; gap: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; margin-bottom: 20px;">
+                <div id="modal-icon" style="font-size: 3rem;"></div>
+                <div>
+                    <h2 id="modal-title" style="margin-bottom: 5px;">Category Name</h2>
+                    <p id="modal-desc" class="text-secondary">Category Description</p>
+                </div>
+            </div>
+            
+            <div class="food-grid" id="modal-food-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; margin-top: 20px; max-height: 50vh; overflow-y: auto; padding: 10px;">
+                <!-- Dynamically populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script src="js/animations.js"></script>
+    <script src="js/health-data.js"></script>
+    <script>
+        // Fetch Live Stats immediately
+        App.fetchStats();
+        
+        // Splash Screen Logic
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('splash-screen').classList.add('hidden');
+            }, 1500); // Show splash for 1.5 seconds
+        });
+
+        // Modal Logic
+        function toggleModal(id) {
+            document.getElementById(id).classList.toggle('active');
+        }
+
+        // Eligibility Calculator Logic
+        function checkEligibility() {
+            const age = parseInt(document.getElementById('calc-age').value);
+            const weight = parseInt(document.getElementById('calc-weight').value);
+            const res = document.getElementById('eligibility-result');
+            
+            if (!age || !weight) { res.innerHTML = '<span style="color:var(--warning)">Please enter both age and weight.</span>'; return; }
+            
+            if (age >= 18 && age <= 65 && weight >= 50) {
+                res.innerHTML = '<span style="color:var(--success)">🎉 You are eligible to donate blood! <br><br><a href="register.html" class="btn btn-primary" style="font-size: 0.9rem; padding: 0.5rem 1rem;">Register Now</a></span>';
+            } else {
+                res.innerHTML = '<span style="color:var(--danger)">Sorry, you must be between 18-65 years old and weigh at least 50kg to donate.</span>';
+            }
+        }
+
+        // Chatbot Logic
+        function toggleChatbot() {
+            document.getElementById('chatbot-widget').classList.toggle('active');
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const msg = input.value.trim();
+            if (!msg) return;
+            
+            const body = document.getElementById('chat-body');
+            
+            // Add user message
+            body.innerHTML += `<div class="chat-msg user">${msg}</div>`;
+            input.value = '';
+            
+            // Scroll to bottom
+            body.scrollTop = body.scrollHeight;
+            
+            // Simulate AI thinking and reply
+            setTimeout(() => {
+                let reply = "I'm sorry, I'm just a simple bot right now! Try checking our FAQ.";
+                let lowerMsg = msg.toLowerCase();
+                
+                if (lowerMsg.includes("eligible") || lowerMsg.includes("can i donate")) {
+                    reply = "You can donate if you are between 18-65 years old, weigh at least 50kg, and are in good health! Would you like to use our Eligibility Calculator?";
+                    setTimeout(() => toggleModal('eligibility-modal'), 1500);
+                } else if (lowerMsg.includes("how to donate")) {
+                    reply = "Simply click the 'Sign Up' button at the top, register as a Blood Donor, and schedule an appointment from your dashboard!";
+                } else if (lowerMsg.includes("hello") || lowerMsg.includes("hi")) {
+                    reply = "Hello there! ❤️ How can I save a life today?";
+                }
+                
+                body.innerHTML += `<div class="chat-msg bot">${reply}</div>`;
+                body.scrollTop = body.scrollHeight;
+            }, 600);
+        }
+        // Counter Animation
+        const counters = document.querySelectorAll('.counter');
+        const speed = 200;
+
+        const animateCounters = () => {
+            counters.forEach(counter => {
+                const updateCount = () => {
+                    const target = +counter.getAttribute('data-target');
+                    const count = +counter.innerText;
+                    const inc = target / speed;
+
+                    if (count < target) {
+                        counter.innerText = Math.ceil(count + inc);
+                        setTimeout(updateCount, 15);
+                    } else {
+                        counter.innerText = target;
+                    }
+                };
+                updateCount();
+            });
+        };
+
+        // Use Intersection Observer to trigger counter when scrolled into view
+        const observer = new IntersectionObserver((entries) => {
+            if(entries[0].isIntersecting) {
+                animateCounters();
+                observer.disconnect();
+            }
+        });
+        observer.observe(document.querySelector('.stats-section'));
+
+        // Testimonial Slider
+        const testimonials = document.querySelectorAll('.testimonial-card');
+        let currentIdx = 0;
+        setInterval(() => {
+            testimonials[currentIdx].classList.remove('active');
+            currentIdx = (currentIdx + 1) % testimonials.length;
+            testimonials[currentIdx].classList.add('active');
+        }, 4000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Admin Dashboard - BloodBank</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css?v=4">
+    <style>
+        .admin-badge {
+            background: linear-gradient(135deg, #FF9800, #F57C00);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            box-shadow: var(--shadow-sm);
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <span class="heart-beat">👑</span> BloodBank
+            </div>
+            <nav class="sidebar-nav">
+                <div class="sidebar-link active" onclick="switchView('dashboard-view', this)">🏠 Dashboard Overview</div>
+                <div class="sidebar-link" onclick="switchView('inventory-view', this)">🩸 Manage Inventory</div>
+                <div class="sidebar-link" onclick="switchView('requests-view', this)">📋 Approve Requests</div>
+                <div class="sidebar-link" onclick="switchView('donors-view', this)">👥 Manage Donors</div>
+                <div class="sidebar-link" onclick="switchView('hospitals-view', this)">🏥 Manage Hospitals</div>
+                <div class="sidebar-link" onclick="switchView('search-donors-view', this)">📍 Search Nearby Donors</div>
+                <div class="sidebar-link" onclick="switchView('camps-view', this)">📅 Blood Camps</div>
+                <div class="sidebar-link" onclick="switchView('reports-view', this)">📊 System Reports</div>
+                <div class="sidebar-link" onclick="switchView('notifications-view', this)">🔔 Notifications</div>
+                
+                <div class="sidebar-link" id="dark-mode-toggle" style="margin-top: 30px; border: 1px solid var(--border-color);">🌙 Dark Mode</div>
+                
+                <div class="sidebar-link" style="margin-top: auto; color: var(--danger);" onclick="window.location.href='index.html'">🚪 Logout</div>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            
+            <!-- Dashboard Overview View -->
+            <div id="dashboard-view" class="dashboard-view active">
+                <div class="dashboard-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                    <div>
+                        <h1 style="color: var(--text-primary);">Master Control Center</h1>
+                        <p style="color: var(--text-secondary);">Welcome back, <span class="user-name" id="user-name">System Administrator</span></p>
+                    </div>
+                    <div>
+                        <span class="admin-badge">
+                            👑 Super Admin
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="grid grid-cols-4 mb-4">
+                    <div class="stat-card card">
+                        <h3>Total Donors</h3>
+                        <div class="stat-number" style="color: var(--primary); font-size: 2rem; font-weight: bold;">1,248</div>
+                    </div>
+                    <div class="stat-card card">
+                        <h3>Total Hospitals</h3>
+                        <div class="stat-number" style="color: #3B82F6; font-size: 2rem; font-weight: bold;">42</div>
+                    </div>
+                    <div class="stat-card card">
+                        <h3>Pending Requests</h3>
+                        <div class="stat-number" style="color: #F59E0B; font-size: 2rem; font-weight: bold;">8</div>
+                    </div>
+                    <div class="stat-card card">
+                        <h3>Critical Shortages</h3>
+                        <div class="stat-number" style="color: var(--danger); font-size: 2rem; font-weight: bold;">O-</div>
+                    </div>
+                </div>
+
+                <!-- Chart.js Graph -->
+                <div style="background: var(--bg-primary); padding: 20px; border-radius: var(--radius-lg); border: 1px solid var(--border-color); margin-bottom: 30px; box-shadow: var(--shadow-sm);">
+                    <h2 style="color: var(--text-primary); margin-bottom: 15px;">Live Blood Stock Overview</h2>
+                    <div style="position: relative; height: 250px; width: 100%;">
+                        <canvas id="bloodChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Manage Blood Inventory View -->
+            <div id="inventory-view" class="dashboard-view">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="color: var(--text-primary);">🩸 Global Blood Inventory</h2>
+                    <div>
+                        <button class="btn btn-outline" style="margin-right: 10px;" onclick="alert('Removed 2 expired units.')">🗑 Remove Expired Blood</button>
+                        <button class="btn btn-primary" onclick="toggleModal('add-blood-modal')">➕ Add Blood Units</button>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Blood Group</th>
+                                <th>Total Units Available</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong style="color: var(--danger);">A+</strong></td>
+                                <td>120</td>
+                                <td><span class="badge badge-success">Healthy Stock</span></td>
+                                <td><button class="btn btn-outline" style="padding: 0.2rem 0.5rem; font-size: 0.8rem;">Update</button></td>
+                            </tr>
+                            <tr>
+                                <td><strong style="color: var(--danger);">O-</strong></td>
+                                <td>4</td>
+                                <td><span class="badge badge-danger">Critical</span></td>
+                                <td><button class="btn btn-outline" style="padding: 0.2rem 0.5rem; font-size: 0.8rem;">Update</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Approve Blood Requests View -->
+            <div id="requests-view" class="dashboard-view">
+                <h2 style="color: var(--text-primary); margin-bottom: 20px;">📋 Hospital Blood Requests</h2>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Hospital Name</th>
+                                <th>Blood Group Needed</th>
+                                <th>Units</th>
+                                <th>Priority</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Apollo Hospital</td>
+                                <td><strong style="color: var(--danger);">O-</strong></td>
+                                <td>2 Units</td>
+                                <td><span class="badge badge-danger">High Priority</span></td>
+                                <td>
+                                    <button class="btn btn-primary" style="padding: 0.2rem 0.5rem; font-size: 0.8rem;" onclick="alert('Request Approved! Inventory decreased by 2 units.')">Approve</button>
+                                    <button class="btn btn-outline" style="padding: 0.2rem 0.5rem; font-size: 0.8rem; color: var(--danger); border-color: var(--danger);">Reject</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>KIMS Hospital</td>
+                                <td><strong style="color: var(--danger);">B+</strong></td>
+                                <td>5 Units</td>
+                                <td><span class="badge badge-warning">Normal</span></td>
+                                <td>
+                                    <button class="btn btn-primary" style="padding: 0.2rem 0.5rem; font-size: 0.8rem;">Approve</button>
+                                    <button class="btn btn-outline" style="padding: 0.2rem 0.5rem; font-size: 0.8rem; color: var(--danger); border-color: var(--danger);">Reject</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Manage Donors View -->
+            <div id="donors-view" class="dashboard-view">
+                <div class="table-controls">
+                    <h2 style="margin: 0; color: var(--text-primary);">👥 Registered Donors</h2>
+                    <input type="text" class="table-search" placeholder="🔍 Search donors by name or ID...">
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Donor ID</th>
+                                <th>Name</th>
+                                <th>Blood Group</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>DNR-001</td><td>Ramesh K</td><td>O+</td><td><span class="badge badge-success">Active</span></td><td><button class="btn btn-outline" style="padding: 5px 10px; font-size: 0.8rem;">View Profile</button></td></tr>
+                            <tr><td>DNR-002</td><td>Swetha M</td><td>B-</td><td><span class="badge badge-success">Active</span></td><td><button class="btn btn-outline" style="padding: 5px 10px; font-size: 0.8rem;">View Profile</button></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Manage Hospitals View -->
+            <div id="hospitals-view" class="dashboard-view">
+                <div class="table-controls">
+                    <h2 style="margin: 0; color: var(--text-primary);">🏥 Registered Hospitals</h2>
+                    <button class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">+ Register New Hospital</button>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Hospital Name</th>
+                                <th>Location</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Apollo Hospital</td><td>Hyderabad</td><td><span class="badge badge-success">Verified</span></td><td><button class="btn btn-outline" style="padding: 5px 10px; font-size: 0.8rem;">Manage Access</button></td></tr>
+                            <tr><td>City Care Hospital</td><td>Secunderabad</td><td><span class="badge badge-warning">Pending Verification</span></td><td><button class="btn btn-primary" style="padding: 5px 10px; font-size: 0.8rem;">Verify Now</button></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Search Nearby Donors View -->
+            <div id="search-donors-view" class="dashboard-view">
+                <h2 style="color: var(--text-primary); margin-bottom: 20px;">📍 Search Nearby Donors</h2>
+                <p class="text-secondary mb-4">Use this tool when inventory is 0 and a hospital submits a critical request.</p>
+                <div class="card" style="margin-bottom: 20px; display: flex; gap: 15px; align-items: flex-end;">
+                    <div class="form-group" style="margin-bottom: 0; flex: 1;">
+                        <label class="form-label">Target Blood Group</label>
+                        <select class="form-input"><option>O-</option><option>A+</option></select>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0; flex: 1;">
+                        <label class="form-label">City/Area</label>
+                        <input type="text" class="form-input" value="Hyderabad">
+                    </div>
+                    <button class="btn btn-primary">Search Donors</button>
+                </div>
+            </div>
+
+            <!-- Blood Camps View -->
+            <div id="camps-view" class="dashboard-view">
+                <h2 style="color: var(--text-primary); margin-bottom: 20px;">📅 Blood Camp Management</h2>
+                <button class="btn btn-primary mb-4">+ Organize New Camp</button>
+                <div class="card">
+                    <h3 style="color: var(--text-primary); margin-bottom: 10px;">Mega Blood Drive - Jubilee Hills</h3>
+                    <p class="text-secondary">Date: 25 Oct 2026 | Expected Donors: 500</p>
+                    <span class="badge badge-success mt-2">Upcoming</span>
+                </div>
+            </div>
+
+            <!-- Placeholder Views -->
+            <div id="reports-view" class="dashboard-view">
+                <h2 style="color: var(--text-primary);">📊 System Reports</h2>
+                <p class="text-secondary">Generate global metrics and PDF reports here.</p>
+            </div>
+            
+            <div id="notifications-view" class="dashboard-view">
+                <h2 style="color: var(--text-primary);">🔔 Notifications</h2>
+                <p class="text-secondary">System alerts and emergency logs.</p>
+            </div>
+
+        </main>
+    </div>
+
+    <div id="add-blood-modal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="modal-close" onclick="toggleModal('add-blood-modal')">✕</span>
+            <h2 style="color: var(--text-primary);">➕ Add Blood Units to Global Inventory</h2>
+            <div class="grid grid-cols-2" style="gap: 15px; margin-top: 20px;">
+                <div class="form-group">
+                    <label class="form-label">Blood Group</label>
+                    <select class="form-input" id="add-blood-group">
+                        <option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Units to Add</label>
+                    <input type="number" class="form-input" id="add-blood-units" placeholder="e.g. 5">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Collection Date</label>
+                <input type="date" class="form-input">
+            </div>
+            <button class="btn btn-primary" style="width: 100%;" onclick="addBloodFromModal()">Update Global Inventory</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/animations.js"></script>
+    <script>
+        let bloodChartInstance = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            App.initDashboard();
+            const adminName = App.user ? App.user.name : (localStorage.getItem('bloodbank_admin') || 'System Administrator');
+            document.getElementById('user-name').textContent = adminName;
+            
+            await loadLiveInventory();
+            await loadBloodRequests();
+        });
+
+        // --- INVENTORY MANAGEMENT ---
+        async function loadLiveInventory() {
+            try {
+                const inventory = await App.getInventory();
+                
+                // 1. Update Chart
+                const labels = inventory.map(item => item.bloodGroup);
+                const data = inventory.map(item => item.unitsAvailable);
+                
+                if (bloodChartInstance) {
+                    bloodChartInstance.destroy();
+                }
+
+                const ctx = document.getElementById('bloodChart').getContext('2d');
+                bloodChartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Units Available',
+                            data: data,
+                            backgroundColor: '#E53935',
+                            borderRadius: 5
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+                });
+
+                // 2. Update Table
+                const tbody = document.querySelector('#inventory-view tbody');
+                tbody.innerHTML = '';
+                inventory.forEach(item => {
+                    const statusClass = item.unitsAvailable > 10 ? 'success' : (item.unitsAvailable > 0 ? 'warning' : 'danger');
+                    const statusText = item.unitsAvailable > 10 ? 'Healthy Stock' : (item.unitsAvailable > 0 ? 'Low Stock' : 'Critical');
+                    
+                    tbody.innerHTML += `
+                        <tr>
+                            <td><strong style="color: var(--danger);">${item.bloodGroup}</strong></td>
+                            <td>${item.unitsAvailable}</td>
+                            <td><span class="badge badge-${statusClass}">${statusText}</span></td>
+                            <td><button class="btn btn-outline" style="padding: 0.2rem 0.5rem; font-size: 0.8rem;" onclick="promptUpdateInventory('${item.bloodGroup}')">Update</button></td>
+                        </tr>
+                    `;
+                });
+            } catch (error) {
+                console.error("Failed to load inventory:", error);
+            }
+        }
+
+        async function promptUpdateInventory(bloodGroup) {
+            const unitsStr = prompt(`Enter units to ADD to ${bloodGroup} (use negative to remove):`);
+            if (!unitsStr) return;
+            const units = parseInt(unitsStr);
+            if (isNaN(units)) return alert("Invalid number.");
+            
+            try {
+                const isAdding = units > 0;
+                await App.updateInventory(bloodGroup, Math.abs(units), isAdding);
+                alert('Inventory updated successfully!');
+                await loadLiveInventory();
+            } catch (error) {
+                alert("Error updating inventory: " + error.message);
+            }
+        }
+
+        async function addBloodFromModal() {
+            const group = document.getElementById('add-blood-group').value;
+            const units = document.getElementById('add-blood-units').value;
+            if (!units) return alert('Enter units!');
+            try {
+                await App.updateInventory(group, parseInt(units), true);
+                alert('Global Inventory Updated Successfully!');
+                toggleModal('add-blood-modal');
+                await loadLiveInventory();
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        // --- REQUESTS MANAGEMENT ---
+        async function loadBloodRequests() {
+            try {
+                const requests = await App.getAllBloodRequests();
+                const tbody = document.querySelector('#requests-view tbody');
+                tbody.innerHTML = '';
+                
+                requests.forEach(req => {
+                    if (req.status !== 'Pending') return; // Admin only manages Pending requests here
+                    
+                    const priorityClass = req.priority === 'High' || req.priority === 'Critical (Emergency)' ? 'danger' : 'warning';
+                    
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${req.hospital ? req.hospital.name : req.patientName}</td>
+                            <td><strong style="color: var(--danger);">${req.bloodGroup}</strong></td>
+                            <td>${req.unitsRequired} Units</td>
+                            <td><span class="badge badge-${priorityClass}">${req.priority}</span></td>
+                            <td>
+                                <button class="btn btn-primary" style="padding: 0.2rem 0.5rem; font-size: 0.8rem;" onclick="handleRequest(${req.id}, 'Approved', ${req.unitsRequired}, '${req.bloodGroup}')">Approve</button>
+                                <button class="btn btn-outline" style="padding: 0.2rem 0.5rem; font-size: 0.8rem; color: var(--danger); border-color: var(--danger);" onclick="handleRequest(${req.id}, 'Rejected', 0, '')">Reject</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            } catch (error) {
+                console.error("Failed to load requests:", error);
+            }
+        }
+
+        async function handleRequest(requestId, status, units, bloodGroup) {
+            try {
+                // If Approved, also update inventory automatically
+                if (status === 'Approved') {
+                    // Try to deduct inventory first
+                    try {
+                        await App.updateInventory(bloodGroup, units, false);
+                    } catch (invError) {
+                        return alert("Cannot approve: Insufficient stock for " + bloodGroup + "!");
+                    }
+                }
+                
+                await App.updateRequestStatus(requestId, status);
+                alert(`Request has been ${status}!`);
+                
+                await loadBloodRequests();
+                await loadLiveInventory();
+            } catch (error) {
+                alert("Error handling request: " + error.message);
+            }
+        }
+
+        // Switch SPA Views
+        function switchView(viewId, sidebarEl) {
+            document.querySelectorAll('.dashboard-view').forEach(view => {
+                view.classList.remove('active');
+            });
+            document.getElementById(viewId).classList.add('active');
+            
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            if (sidebarEl) sidebarEl.classList.add('active');
+        }
+
+        // Toggle Modal
+        function toggleModal(id) {
+            document.getElementById(id).classList.toggle('active');
+        }
+    </script>
+</body>
+</html>

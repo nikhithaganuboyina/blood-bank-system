@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schedule Donation - BloodBank</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">
+            <span class="heart">❤️</span> BloodBank
+        </div>
+        <div class="nav-links">
+            <a href="dashboard.html" class="nav-link">Dashboard</a>
+            <div class="user-profile">
+                <span class="user-name" id="user-name">User</span>
+            </div>
+            <button class="btn btn-outline" id="logout-btn">Log Out</button>
+        </div>
+    </nav>
+
+    <!-- Schedule Form -->
+    <main class="main-content">
+        <div class="auth-container" style="max-width: 500px; margin-top: 40px;">
+            <div class="auth-card">
+                <h2 class="auth-title">Schedule a Donation</h2>
+                <p class="auth-subtitle">Thank you for saving lives today</p>
+                
+                <div id="schedule-alert" class="alert" style="display: none;"></div>
+
+                <form id="schedule-form" class="auth-form">
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="bloodGroup">Blood Group</label>
+                        <select class="form-input" id="bloodGroup" required>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="unitsDonated">Units to Donate</label>
+                        <input type="number" class="form-input" id="unitsDonated" min="1" max="2" value="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="date">Preferred Date</label>
+                        <input type="date" class="form-input" id="date" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Confirm Schedule &rarr;</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            App.initDashboard();
+
+            // Set min date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('date').setAttribute('min', today);
+            document.getElementById('date').value = today;
+
+            const form = document.getElementById('schedule-form');
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const data = {
+                    bloodGroup: document.getElementById('bloodGroup').value,
+                    unitsDonated: document.getElementById('unitsDonated').value,
+                    date: document.getElementById('date').value
+                };
+                
+                // Show loading state
+                const btn = form.querySelector('button');
+                const oldText = btn.innerHTML;
+                btn.innerHTML = 'Scheduling...';
+                btn.disabled = true;
+                
+                await App.scheduleDonation(data);
+                
+                btn.innerHTML = oldText;
+                btn.disabled = false;
+            });
+        });
+    </script>
+</body>
+</html>

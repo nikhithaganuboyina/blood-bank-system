@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logging In... - BloodBank</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card" style="text-align: center;">
+            <div class="heart-beat" style="font-size: 4rem; margin-bottom: 20px;">❤️</div>
+            <h1 id="welcome-message" style="color: var(--text-primary); margin-bottom: 10px;">Welcome Back!</h1>
+            <h3 style="color: var(--success); margin-bottom: 30px;">Login Successful</h3>
+            
+            <p style="color: var(--text-secondary); margin-bottom: 15px; font-weight: 500;">
+                Loading Dashboard...
+            </p>
+
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Get user data from local storage
+            const userDataStr = localStorage.getItem('user');
+            if (userDataStr) {
+                try {
+                    const userData = JSON.parse(userDataStr);
+                    if (userData && userData.name) {
+                        document.getElementById('welcome-message').innerText = 'Welcome ' + userData.name + ' ❤️';
+                    }
+                } catch (e) {
+                    console.error('Error parsing user data', e);
+                }
+            }
+
+            // Start progress bar animation
+            setTimeout(() => {
+                document.getElementById('progress-bar').style.width = '100%';
+            }, 100);
+
+            // Redirect logic
+            setTimeout(() => {
+                const urlParams = new URLSearchParams(window.location.search);
+                const role = urlParams.get('role');
+                
+                if (role === 'ROLE_ADMIN') {
+                    window.location.href = 'admin-dashboard.html';
+                } else if (role === 'ROLE_HOSPITAL') {
+                    window.location.href = 'hospital-dashboard.html';
+                } else {
+                    window.location.href = 'donor-dashboard.html';
+                }
+            }, 2000);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donor Registration - BloodBank</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .auth-container { max-width: 600px; margin: 40px auto; }
+        .auth-card { padding: 40px; }
+    </style>
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div id="splash-screen" class="splash-screen">
+        <div class="splash-heart">❤️</div>
+        <div class="blood-spinner"></div>
+    </div>
+
+    <nav class="navbar">
+        <div class="logo">
+            <span class="heart-beat">❤️</span> BloodBank
+        </div>
+        <div class="nav-links">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="login.html" class="nav-link">Login</a>
+        </div>
+    </nav>
+
+    <div class="auth-container animate-slide-up">
+        <div class="card auth-card">
+            <div class="text-center mb-4">
+                <h1 style="color: var(--text-primary);">Become a Hero 🦸‍♂️</h1>
+                <p class="text-secondary">Register as a blood donor today.</p>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="step-progress">
+                <div class="step-indicator active" id="ind-1">1</div>
+                <div class="step-indicator" id="ind-2">2</div>
+                <div class="step-indicator" id="ind-3">3</div>
+            </div>
+
+            <form id="register-donor-form">
+                <!-- Step 1: Personal Info -->
+                <div class="step-content active" id="step-1">
+                    <h3 style="margin-bottom: 20px;">Personal Information</h3>
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" id="name" class="form-input" required placeholder="John Doe">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" id="email" class="form-input" required placeholder="john@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" id="password" class="form-input" required placeholder="At least 6 characters">
+                    </div>
+                    <div style="text-align: right;">
+                        <button type="button" class="btn btn-primary" onclick="nextStep(2)">Next Step ➔</button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Medical Info -->
+                <div class="step-content" id="step-2">
+                    <h3 style="margin-bottom: 20px;">Medical Details</h3>
+                    <div class="form-group">
+                        <label class="form-label">Blood Group</label>
+                        <select id="bloodGroup" class="form-input" required>
+                            <option value="">Select Blood Group...</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2" style="gap: 15px;">
+                        <div class="form-group">
+                            <label class="form-label">Age</label>
+                            <input type="number" id="age" class="form-input" required placeholder="e.g. 25">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Weight (kg)</label>
+                            <input type="number" id="weight" class="form-input" required placeholder="e.g. 65">
+                        </div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <button type="button" class="btn btn-outline" onclick="nextStep(1)">⬅ Back</button>
+                        <button type="button" class="btn btn-primary" onclick="nextStep(3)">Next Step ➔</button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Contact Info -->
+                <div class="step-content" id="step-3">
+                    <h3 style="margin-bottom: 20px;">Contact Details</h3>
+                    <div class="form-group">
+                        <label class="form-label">Phone Number</label>
+                        <input type="tel" id="contact" class="form-input" required placeholder="+91 9876543210">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">City / Location</label>
+                        <input type="text" id="address" class="form-input" required placeholder="e.g. Hyderabad">
+                    </div>
+                    
+                    <div id="error-message" class="error-message" style="display: none; margin-bottom: 15px;"></div>
+                    
+                    <div style="display: flex; justify-content: space-between;">
+                        <button type="button" class="btn btn-outline" onclick="nextStep(2)">⬅ Back</button>
+                        <button type="submit" class="btn btn-primary">Complete Registration ✔️</button>
+                    </div>
+                </div>
+            </form>
+            
+            <div class="text-center mt-4">
+                <p class="text-secondary">Already have an account? <a href="login.html" style="color: var(--primary); text-decoration: none; font-weight: bold;">Log In</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('splash-screen').classList.add('hidden');
+            }, 500); 
+        });
+
+        function nextStep(step) {
+            // Hide all steps
+            document.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
+            // Remove active from all indicators
+            document.querySelectorAll('.step-indicator').forEach(el => el.classList.remove('active'));
+            
+            // Show current step
+            document.getElementById(`step-${step}`).classList.add('active');
+            
+            // Light up indicators up to current step
+            for(let i=1; i<=step; i++) {
+                document.getElementById(`ind-${i}`).classList.add('active');
+            }
+        }
+
+        document.getElementById('register-donor-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const errorDiv = document.getElementById('error-message');
+            errorDiv.style.display = 'none';
+
+            // Gather all data
+            const data = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                password: document.getElementById('password').value,
+                role: 'ROLE_DONOR',
+                contact: document.getElementById('contact').value,
+                address: document.getElementById('address').value,
+                bloodGroup: document.getElementById('bloodGroup').value,
+                age: document.getElementById('age').value,
+                weight: document.getElementById('weight').value
+            };
+            
+            if(data.password.length < 6) {
+                errorDiv.innerText = "Password must be at least 6 characters.";
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            try {
+                // Show loader on button
+                const btn = e.target.querySelector('button[type="submit"]');
+                const oldText = btn.innerHTML;
+                btn.innerHTML = 'Registering... <span class="heart-beat">❤️</span>';
+                btn.disabled = true;
+
+                await App.fetchAPI('/auth/register', {
+                    method: 'POST',
+                    body: JSON.stringify(data)
+                });
+
+                // Navigate to animated success
+                window.location.href = 'register-success.html';
+            } catch (error) {
+                errorDiv.innerText = error.message;
+                errorDiv.style.display = 'block';
+                
+                const btn = e.target.querySelector('button[type="submit"]');
+                btn.innerHTML = 'Complete Registration ✔️';
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

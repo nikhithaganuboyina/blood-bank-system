@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - BloodBank</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .role-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .role-card {
+            background: var(--bg-primary);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .role-card:hover {
+            border-color: var(--accent-primary);
+            box-shadow: 0 8px 24px rgba(229, 57, 53, 0.1);
+        }
+        .role-icon { font-size: 3rem; margin-bottom: 10px; }
+        .role-title { color: var(--text-primary); font-size: 1.2rem; margin-bottom: 5px; }
+        .role-desc { color: var(--text-secondary); font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+    <div class="auth-container" style="max-width: 600px; margin: 0 auto;">
+        <div class="auth-card" style="max-width: 100%;">
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <h1 style="color: var(--text-primary);">Join the Cause</h1>
+                <p style="color: var(--text-secondary);">How would you like to register?</p>
+            </div>
+
+            <div class="role-selector">
+                <div class="role-card" onclick="window.location.href='register-donor.html'">
+                    <div class="role-icon">🩸</div>
+                    <h3 class="role-title">Blood Donor</h3>
+                    <p class="role-desc">Save lives by donating blood to those in need.</p>
+                </div>
+                
+                <div class="role-card" onclick="window.location.href='register-hospital.html'">
+                    <div class="role-icon">🏥</div>
+                    <h3 class="role-title">Hospital</h3>
+                    <p class="role-desc">Manage blood inventory and emergency requests.</p>
+                </div>
+            </div>
+            
+            <p class="text-center" style="margin-top: 20px;">
+                Already have an account? <a href="login.html" style="font-weight: 600;">Sign In</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>
