@@ -60,6 +60,13 @@
             try {
                 await App.login(email, password);
                 
+                // If login failed, App.user will be null
+                if (!App.user) {
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                    return;
+                }
+                
                 // Route based on JWT Role
                 if (App.user.roles.includes('ROLE_ADMIN')) {
                     window.location.href = 'admin-dashboard.html';
