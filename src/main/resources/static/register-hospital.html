@@ -54,16 +54,48 @@
         </div>
     </div>
     
+    <script src="js/app.js"></script>
     <script>
-        function registerHospital() {
+        async function registerHospital() {
             const name = document.getElementById('hosp-name').value;
+            const regNum = document.getElementById('hosp-reg').value;
             const email = document.getElementById('hosp-email').value;
+            const city = document.getElementById('hosp-city').value;
+            const area = document.getElementById('hosp-area').value;
             const pass = document.getElementById('hosp-pass').value;
             
-            if (name && email && pass) {
-                // Simulate saving to DB
-                localStorage.setItem('bloodbank_hospital', name);
-                window.location.href = 'hospital-dashboard.html';
+            if (name && email && pass && city) {
+                try {
+                    const data = {
+                        name: name,
+                        email: email,
+                        password: pass,
+                        role: 'ROLE_HOSPITAL',
+                        contactNumber: Math.floor(1000000000 + Math.random() * 9000000000).toString(), // Must be 10 digits and unique
+                        address: area || 'Unknown',
+                        city: city,
+                        hospitalName: name
+                    };
+                    
+                    // Show loading
+                    const btn = document.querySelector('button.btn-primary');
+                    const oldText = btn.innerHTML;
+                    btn.innerHTML = 'Registering...';
+                    btn.disabled = true;
+
+                    await App.fetchAPI('/auth/register', {
+                        method: 'POST',
+                        body: JSON.stringify(data)
+                    });
+                    
+                    localStorage.setItem('bloodbank_hospital', name);
+                    window.location.href = 'register-success.html';
+                } catch(error) {
+                    alert("Failed: " + error.message);
+                    const btn = document.querySelector('button.btn-primary');
+                    btn.innerHTML = 'Create Hospital Account';
+                    btn.disabled = false;
+                }
             } else {
                 alert("Please fill in all required fields.");
             }

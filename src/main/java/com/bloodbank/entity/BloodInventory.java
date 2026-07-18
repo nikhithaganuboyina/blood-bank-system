@@ -31,4 +31,37 @@ public class BloodInventory {
     public void updateTimestamp() {
         lastUpdated = LocalDateTime.now();
     }
+
+    // Getters and Setters
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
+    public String getBloodGroup() {
+        return bloodGroup;
+    }
+
+    public void setBloodGroup(String bloodGroup) {
+        this.bloodGroup = bloodGroup;
+    }
+
+    public Integer getUnitsAvailable() {
+        return unitsAvailable;
+    }
+
+    public void setUnitsAvailable(Integer unitsAvailable) {
+        this.unitsAvailable = unitsAvailable;
+    }
+
+    public LocalDateTime getLastUpdated() {
+        return lastUpdated;
+    }
+
+    public void setLastUpdated(LocalDateTime lastUpdated) {
+        this.lastUpdated = lastUpdated;
+    }
 }

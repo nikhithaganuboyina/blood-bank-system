@@ -1,9 +1,11 @@
 package com.bloodbank.controller;
 
 import com.bloodbank.entity.Donor;
+import com.bloodbank.entity.Hospital;
 import com.bloodbank.entity.Role;
 import com.bloodbank.entity.User;
 import com.bloodbank.repository.DonorRepository;
+import com.bloodbank.repository.HospitalRepository;
 import com.bloodbank.repository.RoleRepository;
 import com.bloodbank.repository.UserRepository;
 import com.bloodbank.security.JwtUtils;
@@ -37,6 +39,9 @@ public class AuthController {
 
     @Autowired
     DonorRepository donorRepository;
+
+    @Autowired
+    HospitalRepository hospitalRepository;
 
     @Autowired
     PasswordEncoder encoder;
@@ -103,6 +108,18 @@ public class AuthController {
             donor.setCity(payload.getOrDefault("address", "Unknown"));
             donor.setIsAvailable(true);
             donorRepository.save(donor);
+        }
+
+        // If Hospital, create associated Hospital record
+        if ("ROLE_HOSPITAL".equals(roleName)) {
+            Hospital hospital = new Hospital();
+            hospital.setUser(user);
+            hospital.setHospitalName(payload.getOrDefault("hospitalName", user.getName()));
+            hospital.setContactNumber(payload.getOrDefault("contactNumber", "0000000000"));
+            hospital.setAddress(payload.getOrDefault("address", "Unknown"));
+            hospital.setCity(payload.getOrDefault("city", "Unknown"));
+            hospital.setArea(payload.getOrDefault("area", ""));
+            hospitalRepository.save(hospital);
         }
 
         return ResponseEntity.ok("User registered successfully!");
