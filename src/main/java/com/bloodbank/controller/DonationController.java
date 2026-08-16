@@ -46,8 +46,8 @@ public class DonationController {
                 donor = new Donor();
                 donor.setUser(user);
                 donor.setBloodGroup(bloodGroup);
-                donor.setContactNumber("0000000000"); // dummy contact for fast MVP
-                donor.setCity("Unknown"); // dummy city
+                donor.setContactNumber(payload.getOrDefault("contactNumber", "").toString());
+                donor.setCity(payload.getOrDefault("city", "").toString());
                 donor = donorRepository.save(donor);
             }
             
@@ -78,5 +78,11 @@ public class DonationController {
     @GetMapping("/donor/{donorId}")
     public ResponseEntity<List<Donation>> getDonationsByDonor(@PathVariable Integer donorId) {
         return ResponseEntity.ok(donationService.getDonationsByDonor(donorId));
+    }
+
+    @PutMapping("/{id}/status")
+    public ResponseEntity<Donation> updateDonationStatus(@PathVariable Integer id, @RequestBody Map<String, String> payload) {
+        String status = payload.get("status");
+        return ResponseEntity.ok(donationService.updateDonationStatus(id, status));
     }
 }

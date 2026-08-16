@@ -48,6 +48,16 @@
                     </div>
 
                     <div class="form-group">
+                        <label class="form-label" for="contactNumber">Contact Number</label>
+                        <input type="tel" class="form-input" id="contactNumber" pattern="^\d{10}$" title="Must be 10 digits" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="city">City</label>
+                        <input type="text" class="form-input" id="city" required>
+                    </div>
+
+                    <div class="form-group">
                         <label class="form-label" for="unitsDonated">Units to Donate</label>
                         <input type="number" class="form-input" id="unitsDonated" min="1" max="2" value="1" required>
                     </div>
@@ -80,7 +90,9 @@
                 const data = {
                     bloodGroup: document.getElementById('bloodGroup').value,
                     unitsDonated: document.getElementById('unitsDonated').value,
-                    date: document.getElementById('date').value
+                    date: document.getElementById('date').value,
+                    contactNumber: document.getElementById('contactNumber').value,
+                    city: document.getElementById('city').value
                 };
                 
                 // Show loading state

@@ -8,4 +8,5 @@ public interface DonationService {
     Donation getDonationById(Integer id);
     List<Donation> getDonationsByDonor(Integer donorId);
     List<Donation> getAllDonations();
+    Donation updateDonationStatus(Integer id, String status);
 }

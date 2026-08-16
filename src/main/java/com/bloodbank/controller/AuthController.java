@@ -74,6 +74,7 @@ public class AuthController {
     }
 
     @PostMapping("/register")
+    @org.springframework.transaction.annotation.Transactional
     public ResponseEntity<?> registerUser(@RequestBody java.util.Map<String, String> payload) {
         String email = payload.get("email");
         if (email == null || userRepository.existsByEmail(email)) {

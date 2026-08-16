@@ -29,6 +29,7 @@
                 <div class="sidebar-link active" onclick="switchView('dashboard-view', this)">🏠 Dashboard Overview</div>
                 <div class="sidebar-link" onclick="switchView('inventory-view', this)">🩸 Manage Inventory</div>
                 <div class="sidebar-link" onclick="switchView('requests-view', this)">📋 Approve Requests</div>
+                <div class="sidebar-link" onclick="switchView('pending-donations-view', this)">🎁 Approve Donations</div>
                 <div class="sidebar-link" onclick="switchView('donors-view', this)">👥 Manage Donors</div>
                 <div class="sidebar-link" onclick="switchView('hospitals-view', this)">🏥 Manage Hospitals</div>
                 <div class="sidebar-link" onclick="switchView('search-donors-view', this)">📍 Search Nearby Donors</div>
@@ -166,6 +167,31 @@
                 </div>
             </div>
 
+            <!-- Pending Donations View -->
+            <div id="pending-donations-view" class="dashboard-view">
+                <div class="table-controls">
+                    <h2 style="margin: 0; color: var(--text-primary);">🎁 Approve Pending Donations</h2>
+                    <p class="text-secondary" style="margin-left: 15px; margin-top: 5px;">Verify successful donations to automatically add stock to the live inventory.</p>
+                </div>
+                <div class="table-container">
+                    <table class="data-table" id="donations-table">
+                        <thead>
+                            <tr>
+                                <th>Donation ID</th>
+                                <th>Donor Name</th>
+                                <th>Blood Group</th>
+                                <th>Units Donated</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td colspan="6" style="text-align: center;">Loading donations...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
             <!-- Manage Donors View -->
             <div id="donors-view" class="dashboard-view">
                 <div class="table-controls">
@@ -222,14 +248,20 @@
                 <div class="card" style="margin-bottom: 20px; display: flex; gap: 15px; align-items: flex-end;">
                     <div class="form-group" style="margin-bottom: 0; flex: 1;">
                         <label class="form-label">Target Blood Group</label>
-                        <select class="form-input"><option>O-</option><option>A+</option></select>
+                        <select class="form-input" id="search-bloodGroup">
+                            <option>A+</option><option>A-</option>
+                            <option>B+</option><option>B-</option>
+                            <option>O+</option><option>O-</option>
+                            <option>AB+</option><option>AB-</option>
+                        </select>
                     </div>
                     <div class="form-group" style="margin-bottom: 0; flex: 1;">
                         <label class="form-label">City/Area</label>
-                        <input type="text" class="form-input" value="Hyderabad">
+                        <input type="text" class="form-input" id="search-city" value="Hyderabad">
                     </div>
-                    <button class="btn btn-primary">Search Donors</button>
+                    <button class="btn btn-primary" onclick="searchDonors()">Search Donors</button>
                 </div>
+                <div id="search-results" style="margin-top: 20px;"></div>
             </div>
 
             <!-- Blood Camps View -->
@@ -294,6 +326,7 @@
             
             await loadLiveInventory();
             await loadBloodRequests();
+            await loadPendingDonations();
         });
 
         // --- INVENTORY MANAGEMENT ---
@@ -407,23 +440,65 @@
 
         async function handleRequest(requestId, status, units, bloodGroup) {
             try {
-                // If Approved, also update inventory automatically
-                if (status === 'Approved') {
-                    // Try to deduct inventory first
-                    try {
-                        await App.updateInventory(bloodGroup, units, false);
-                    } catch (invError) {
-                        return alert("Cannot approve: Insufficient stock for " + bloodGroup + "!");
-                    }
-                }
+                // The backend now securely deducts inventory when updating status.
+                // We just pass the status to the backend.
                 
-                await App.updateRequestStatus(requestId, status);
+                await App.updateRequestStatus(requestId, status.toUpperCase());
                 alert(`Request has been ${status}!`);
                 
                 await loadBloodRequests();
                 await loadLiveInventory();
             } catch (error) {
                 alert("Error handling request: " + error.message);
+            }
+        }
+
+        // --- DONATIONS MANAGEMENT ---
+        async function loadPendingDonations() {
+            try {
+                const donations = await App.fetchAPI('/donations');
+                const tbody = document.querySelector('#donations-table tbody');
+                tbody.innerHTML = '';
+                
+                let hasPending = false;
+                donations.forEach(donation => {
+                    if (donation.status !== 'PENDING') return;
+                    hasPending = true;
+                    
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>#${donation.id}</td>
+                            <td>${donation.donor && donation.donor.user ? donation.donor.user.name : 'Unknown'}</td>
+                            <td><strong style="color: var(--danger);">${donation.bloodGroup}</strong></td>
+                            <td>${donation.unitsDonated} Units</td>
+                            <td><span class="badge badge-warning">Pending</span></td>
+                            <td>
+                                <button class="btn btn-primary" style="padding: 0.2rem 0.5rem; font-size: 0.8rem;" onclick="handleDonation(${donation.id}, 'COMPLETED')">Verify & Add Stock</button>
+                                <button class="btn btn-outline" style="padding: 0.2rem 0.5rem; font-size: 0.8rem; color: var(--danger); border-color: var(--danger);" onclick="handleDonation(${donation.id}, 'REJECTED')">Reject</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                if (!hasPending) {
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align: center;">No pending donations at the moment.</td></tr>';
+                }
+            } catch (error) {
+                console.error("Failed to load donations:", error);
+            }
+        }
+        
+        async function handleDonation(id, status) {
+            try {
+                await App.fetchAPI(`/donations/${id}/status`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ status: status })
+                });
+                alert(`Donation marked as ${status}!`);
+                await loadPendingDonations();
+                await loadLiveInventory(); // Refresh live stock since it was updated
+            } catch(error) {
+                alert("Error: " + error.message);
             }
         }
 
@@ -443,6 +518,35 @@
         // Toggle Modal
         function toggleModal(id) {
             document.getElementById(id).classList.toggle('active');
+        }
+
+        async function searchDonors() {
+            const bg = document.getElementById('search-bloodGroup').value;
+            const city = document.getElementById('search-city').value;
+            const resultsDiv = document.getElementById('search-results');
+            
+            resultsDiv.innerHTML = '<p>Searching...</p>';
+            try {
+                const results = await App.fetchAPI(`/donors/search?bloodGroup=${encodeURIComponent(bg)}&city=${encodeURIComponent(city)}`);
+                if (results.length === 0) {
+                    resultsDiv.innerHTML = '<div class="alert error" style="display:block">No available donors found in this area for this blood group.</div>';
+                    return;
+                }
+                
+                let html = '<table class="data-table" style="width:100%"><thead><tr><th>Name</th><th>Blood Group</th><th>City</th><th>Contact</th></tr></thead><tbody>';
+                results.forEach(d => {
+                    html += `<tr>
+                        <td>${d.user ? d.user.name : 'Unknown'}</td>
+                        <td><span class="blood-group-badge" style="font-size:0.8rem; padding: 2px 6px;">${d.bloodGroup}</span></td>
+                        <td>${d.city}</td>
+                        <td>${d.contactNumber}</td>
+                    </tr>`;
+                });
+                html += '</tbody></table>';
+                resultsDiv.innerHTML = html;
+            } catch (e) {
+                resultsDiv.innerHTML = `<div class="alert error" style="display:block">Error: ${e.message}</div>`;
+            }
         }
     </script>
 </body>

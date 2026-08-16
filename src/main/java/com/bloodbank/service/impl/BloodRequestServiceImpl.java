@@ -53,9 +53,19 @@ public class BloodRequestServiceImpl implements BloodRequestService {
         return requestRepository.findByStatus("PENDING");
     }
 
+    @Autowired
+    private com.bloodbank.service.BloodInventoryService inventoryService;
+
     @Override
+    @org.springframework.transaction.annotation.Transactional
     public BloodRequest updateRequestStatus(Integer id, String status) {
         BloodRequest request = getBloodRequestById(id);
+        
+        // If status changes to APPROVED, deduct blood from inventory
+        if ("APPROVED".equals(status) && !"APPROVED".equals(request.getStatus())) {
+            inventoryService.updateInventory(request.getBloodGroup(), request.getUnitsRequired(), false);
+        }
+        
         request.setStatus(status);
         return requestRepository.save(request);
     }

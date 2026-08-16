@@ -26,6 +26,11 @@
             </div>
 
             <div class="form-group">
+                <label class="form-label">Contact Number</label>
+                <input type="tel" id="hosp-phone" class="form-input" placeholder="10-digit phone number" pattern="^\d{10}$" title="Must be 10 digits" required>
+            </div>
+
+            <div class="form-group">
                 <label class="form-label">Email Address</label>
                 <input type="email" id="hosp-email" class="form-input" placeholder="contact@hospital.com" required>
             </div>
@@ -60,18 +65,19 @@
             const name = document.getElementById('hosp-name').value;
             const regNum = document.getElementById('hosp-reg').value;
             const email = document.getElementById('hosp-email').value;
+            const phone = document.getElementById('hosp-phone').value;
             const city = document.getElementById('hosp-city').value;
             const area = document.getElementById('hosp-area').value;
             const pass = document.getElementById('hosp-pass').value;
             
-            if (name && email && pass && city) {
+            if (name && email && pass && city && phone) {
                 try {
                     const data = {
                         name: name,
                         email: email,
                         password: pass,
                         role: 'ROLE_HOSPITAL',
-                        contactNumber: Math.floor(1000000000 + Math.random() * 9000000000).toString(), // Must be 10 digits and unique
+                        contactNumber: phone,
                         address: area || 'Unknown',
                         city: city,
                         hospitalName: name
